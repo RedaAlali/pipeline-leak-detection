@@ -1,0 +1,1449 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": 1,
+  "panels": [
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "## Level 1 Read-Only Operations Overview\nThis dashboard is **monitoring and analytics only**. It is not a SCADA control surface and cannot issue acknowledgements, commands, setpoints, or configuration changes.\n\n- **Hierarchy:** Level 1 = situational awareness, Level 2 = read-only analytics and diagnostics, Level 3 = segment selector plus latest snapshot and incident log.\n- **Human factors:** keep the eye-scan on the top status cards first, then review trends and the alert timeline only when an abnormal condition is highlighted.\n- **Color use:** reserve yellow/orange/red for abnormal conditions and maintenance escalation only.\n- **Alarm focus:** treat alarms as advisory maintenance indicators; confirm severity with evidence panels before dispatch.\n- **Change control:** any visual, threshold, or terminology update requires OT governance review and consistent deployment across all read-only views.",
+        "mode": "markdown"
+      },
+      "title": "Level 1 Read-Only Guidance",
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "green",
+                  "text": "Baseline"
+                },
+                "1": {
+                  "color": "yellow",
+                  "text": "Leak Test"
+                },
+                "2": {
+                  "color": "red",
+                  "text": "Anomaly"
+                },
+                "3": {
+                  "color": "gray",
+                  "text": "Offline"
+                },
+                "4": {
+                  "color": "blue",
+                  "text": "Maintenance"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"events\" and r.record_type == \"state_snapshot\" and r.segment_id == \"${segment}\" and r._field == \"operating_mode_code\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Mode",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "color": "blue",
+                  "text": "Water"
+                },
+                "2": {
+                  "color": "orange",
+                  "text": "Oil"
+                }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"fluid_code\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Fluid",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "green",
+                  "text": "Cleared"
+                },
+                "1": {
+                  "color": "yellow",
+                  "text": "Legacy Ack Blocked"
+                },
+                "2": {
+                  "color": "red",
+                  "text": "Active"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"events\" and r.record_type == \"state_snapshot\" and r.segment_id == \"${segment}\" and r._field == \"alert_state_code\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Alert State",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.65
+              },
+              {
+                "color": "red",
+                "value": 0.85
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 8
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"confidence\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Anomaly Confidence",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "green",
+                  "text": "Healthy"
+                },
+                "1": {
+                  "color": "red",
+                  "text": "Fault"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 8
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"sensor_fault\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Sensor Health",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 250
+              },
+              {
+                "color": "red",
+                "value": 500
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 8
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"alert_delivery_latency_ms\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "End-to-End Latency",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "green",
+                "value": 34.2
+              }
+            ]
+          },
+          "unit": "suffix: psi"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 13
+      },
+      "id": 8,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"pressure_inlet\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Upstream Pressure (Simulated)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "green",
+                "value": 34
+              }
+            ]
+          },
+          "unit": "suffix: psi"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 13
+      },
+      "id": 9,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"pressure_outlet\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Downstream Pressure (Simulated)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          },
+          "unit": "suffix: psi"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 13
+      },
+      "id": 10,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"delta_p\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Pressure Drop (Delta P)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 1.0
+              },
+              {
+                "color": "red",
+                "value": 1.15
+              }
+            ]
+          },
+          "unit": "suffix: L/min"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 13
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"flow_rate\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Flow Rate (Current Reading 1)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 70
+              }
+            ]
+          },
+          "unit": "celsius"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 13
+      },
+      "id": 12,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"temperature\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Temperature (Simulated)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 2.5
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "suffix: Mbps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 13
+      },
+      "id": 13,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"bandwidth_mbps\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Bandwidth Use",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 18
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "pIn = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"pressure_inlet\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\npOut = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"pressure_outlet\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\ndp = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"delta_p\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nunion(tables: [pIn, pOut, dp])",
+          "refId": "A"
+        }
+      ],
+      "title": "Pressure Signals (Simulated) and Delta P",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temperature"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 18
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "flow = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"flow_rate\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\ntemp = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"temperature\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nflow2 = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"flow_rate_2\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nunion(tables: [flow, flow2, temp])",
+          "refId": "A"
+        }
+      ],
+      "title": "Flow (Current) and Temp (Simulated) Trend",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.65
+              },
+              {
+                "color": "red",
+                "value": 0.85
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 28
+      },
+      "id": 16,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "score = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"anomaly_score\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nconfidence = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"confidence\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nunion(tables: [score, confidence])",
+          "refId": "A"
+        }
+      ],
+      "title": "Recent Anomaly Scores",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "suffix: psi"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "flow_imbalance"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 28
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "measured = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"delta_p\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nbaseline = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"baseline_delta_p\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nimbalance = from(bucket: \"iot_data\")\n  |> range(start: -6h)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"flow_imbalance\")\n  |> aggregateWindow(every: 1m, fn: mean, createEmpty: false)\nunion(tables: [measured, baseline, imbalance])",
+          "refId": "A"
+        }
+      ],
+      "title": "Hydraulic Baseline and Deviation",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "color": "green",
+                  "text": "Cleared"
+                },
+                "1": {
+                  "color": "yellow",
+                  "text": "Legacy Ack Blocked"
+                },
+                "2": {
+                  "color": "red",
+                  "text": "Active"
+                }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 38
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "mergeValues": true,
+        "rowHeight": 0.9,
+        "showValue": "auto",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -24h)\n  |> filter(fn: (r) => r._measurement == \"events\" and r.record_type == \"state_snapshot\" and r.segment_id == \"${segment}\" and r._field == \"alert_state_code\")\n  |> aggregateWindow(every: 30s, fn: last, createEmpty: false)",
+          "refId": "A"
+        }
+      ],
+      "title": "Alert State Timeline",
+      "type": "state-timeline"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 38
+      },
+      "id": 19,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "query": "raw = from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\nderived = from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\nml = from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\nhealth = from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\")\n  |> last()\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\nunion(tables: [raw, derived, ml, health])\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest Segment Snapshot",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "id": 20,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -7d)\n  |> filter(fn: (r) => r._measurement == \"events\" and r.record_type == \"incident_log\" and r.segment_id == \"${segment}\")\n  |> pivot(rowKey: [\"_time\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> keep(columns: [\"_time\", \"incident_id\", \"alert_state\", \"alert_priority\", \"operating_mode\", \"incident_message\", \"report_generation_minutes\", \"report_generated_within_hour\"])\n  |> sort(columns: [\"_time\"], desc: true)",
+          "refId": "A"
+        }
+      ],
+      "title": "Incident Log and Reporting Queue",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.25
+              },
+              {
+                "color": "yellow",
+                "value": 1.0
+              },
+              {
+                "color": "red",
+                "value": 1.15
+              }
+            ]
+          },
+          "unit": "suffix: L/min"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 13
+      },
+      "id": 100,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"raw_signals\" and r.segment_id == \"${segment}\" and r._field == \"flow_rate_2\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Flow Rate (Current Reading 2)",
+      "type": "stat"
+    }
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "pipeline",
+    "operations",
+    "predictive-maintenance"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "segment_01",
+          "value": "segment_01"
+        },
+        "datasource": {
+          "type": "influxdb",
+          "uid": "pipeline_influx"
+        },
+        "definition": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"iot_data\", tag: \"segment_id\", predicate: (r) => r._measurement == \"raw_signals\", start: -30d)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Segment",
+        "multi": false,
+        "name": "segment",
+        "options": [],
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"iot_data\", tag: \"segment_id\", predicate: (r) => r._measurement == \"raw_signals\", start: -30d)",
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "6h",
+      "24h"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Level 1 - Read-Only Pipeline Operations Overview",
+  "uid": "fe9lo8x7fdgjka",
+  "version": 10,
+  "weekStart": ""
+}

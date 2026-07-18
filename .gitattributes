@@ -1,0 +1,36 @@
+# =============================================================================
+# Line Ending Normalization
+# =============================================================================
+# Default: normalize line endings to LF in the repo
+* text=auto
+
+# Shell scripts must have LF endings
+*.sh text eol=lf
+
+# Python source
+*.py text eol=lf
+
+# YAML / JSON / Markdown
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+
+# =============================================================================
+# Binary Files — tracked with Git LFS
+# =============================================================================
+# Trained ML models
+*.joblib filter=lfs diff=lfs merge=lfs -text
+*.pkl filter=lfs diff=lfs merge=lfs -text
+
+# Jupyter notebooks (can be large with embedded outputs)
+*.ipynb filter=lfs diff=lfs merge=lfs -text
+
+# Large data files
+*.xlsx filter=lfs diff=lfs merge=lfs -text
+# Note: AI Model/data/data_v1/data.csv (~3.7MB) — tracked as binary if Git LFS is enabled.
+# Paths with spaces cannot be expressed in .gitattributes; manage this file manually with:
+#   git lfs track "AI Model/data/data_v1/data.csv"
+
+# SVG benchmark plots (generated)
+ml-service/benchmark_artifacts/**/*.svg filter=lfs diff=lfs merge=lfs -text

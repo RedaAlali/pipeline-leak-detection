@@ -1,0 +1,6 @@
+# This directory holds generated benchmark run outputs.
+# Each run creates a timestamped subdirectory, e.g.:
+#   benchmark_artifacts/20260421T110159Z/
+#
+# These subdirectories are excluded from git via .gitignore.
+# This .gitkeep file preserves the directory structure in the repository.

@@ -1,0 +1,915 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": 2,
+  "panels": [
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "options": {
+        "content": "## Level 2 Read-Only Diagnostics and Decision Support\nUse this dashboard for hydraulic interpretation, model review, communications validation, OT compliance review, and exportable evidence after Level 1 flags an abnormal condition.\n\n- **Hierarchy:** this is the analytic drill-down view for the selected segment and remains advisory only.\n- **Signal-to-noise:** the top cards stay limited to the latest decision-critical values, while detailed evidence is pushed into trends and tables below.\n- **Standard language:** keep pressure, flow, temperature, Delta P, hydraulic risk, threshold margin, and alert latency terminology unchanged across sites and revisions.\n- **OT safeguard:** this application does not acknowledge alarms or send control actions; all findings are maintenance recommendations only.\n- **MOC expectation:** any color, threshold, naming, or panel-layout changes require OT governance review before deployment.",
+        "mode": "markdown"
+      },
+      "title": "Level 2 Read-Only Guidance",
+      "type": "text"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.65
+              },
+              {
+                "color": "red",
+                "value": 0.85
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"anomaly_score\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Current Anomaly Score",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "color": "green",
+                  "text": "CNN"
+                },
+                "2": {
+                  "color": "yellow",
+                  "text": "GNB Fallback"
+                },
+                "3": {
+                  "color": "blue",
+                  "text": "CNN + GNB Ensemble"
+                }
+              },
+              "type": "value"
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 8
+      },
+      "id": 3,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"model_latency_ms\")\n  |> group()\n  |> last()\n  |> map(fn: (r) => ({ r with _value: if r.model_source == \"cnn\" then 1.0 else if r.model_source == \"gnb_fallback\" then 2.0 else 3.0 }))",
+          "refId": "A"
+        }
+      ],
+      "title": "Model Source",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 60
+              },
+              {
+                "color": "red",
+                "value": 300
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 8
+      },
+      "id": 4,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"active_anomaly_duration_s\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Active Anomaly Duration",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 30
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          },
+          "unit": "m"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 8
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"events\" and r.record_type == \"state_snapshot\" and r.segment_id == \"${segment}\" and r._field == \"report_generation_minutes\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Report Generation Time",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 90
+              },
+              {
+                "color": "green",
+                "value": 98
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 8
+      },
+      "id": 6,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"uptime_pct\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Uptime and Availability",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "max": 180,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 90
+              },
+              {
+                "color": "green",
+                "value": 180
+              }
+            ]
+          },
+          "unit": "d"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 8
+      },
+      "id": 7,
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "value"
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"retention_days_remaining\")\n  |> group()\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "title": "Retention Remaining",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "suffix: psi"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Deviation from Baseline"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: psi"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "delta = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"delta_p\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Measured Delta P\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nbaseline = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"baseline_delta_p\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Expected Baseline\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\ndeviation = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"derived_features\" and r.segment_id == \"${segment}\" and r._field == \"baseline_deviation\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Deviation from Baseline\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nunion(tables: [delta, baseline, deviation])",
+          "refId": "A"
+        }
+      ],
+      "title": "Measured Delta P vs Baseline",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "max": 1,
+          "min": 0,
+          "unit": "percentunit"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Model Latency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "score = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"anomaly_score\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Operational Score\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nhydraulic = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"hydraulic_risk_score\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Hydraulic Risk\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nconfidence = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"confidence\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Confidence\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nlatency = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\" and r._field == \"alert_delivery_latency_ms\")\n  |> aggregateWindow(every: 2m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Alert Delivery Latency\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nunion(tables: [score, hydraulic, confidence, latency])",
+          "refId": "A"
+        }
+      ],
+      "title": "Operational Risk, Confidence, and Latency",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 8,
+            "gradientMode": "opacity",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Bandwidth"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: Mbps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Storage Used"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Daily Log Volume"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "suffix: MB/day"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "query": "bandwidth = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"bandwidth_mbps\")\n  |> aggregateWindow(every: 5m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Bandwidth\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nstorage = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"storage_usage_pct\")\n  |> aggregateWindow(every: 5m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Storage Used\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nlogging = from(bucket: \"iot_data\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\" and r._field == \"daily_logging_mb\")\n  |> aggregateWindow(every: 5m, fn: mean, createEmpty: false)\n  |> map(fn: (r) => ({ r with _field: \"Daily Log Volume\" }))\n  |> keep(columns: [\"_time\", \"_field\", \"_value\"])\n  |> group(columns: [\"_field\"])\nunion(tables: [bandwidth, storage, logging])",
+          "refId": "A"
+        }
+      ],
+      "title": "Bandwidth, Storage, and Logging Volume",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 23
+      },
+      "id": 11,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"ml_outputs\" and r.segment_id == \"${segment}\")\n  |> keep(columns: [\"_time\", \"segment_id\", \"model_source\", \"anomaly_class\", \"binary_state\", \"_field\", \"_value\"])\n  |> group(columns: [\"segment_id\", \"model_source\", \"anomaly_class\", \"binary_state\", \"_field\"])\n  |> last()\n  |> pivot(rowKey: [\"segment_id\", \"model_source\", \"anomaly_class\", \"binary_state\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> rename(columns: {segment_id: \"Segment\", model_source: \"Model\", anomaly_class: \"Class\", binary_state: \"State\", anomaly_score: \"Score\", confidence: \"Confidence\", severity_level: \"Severity (%)\", alert_delivery_latency_ms: \"Alert Latency (ms)\", active_anomaly_duration_s: \"Open Duration (s)\", contributors_csv: \"Contributors\", decision_source: \"Decision Source\", decision_threshold: \"Threshold\", threshold_margin: \"Threshold Margin\", hydraulic_risk_score: \"Hydraulic Risk\", validation_tpr: \"Validation TPR\", validation_fpr: \"Validation FPR\", validation_fnr: \"Validation FNR\", spec_target_met: \"Spec Met\", recommended_action: \"Recommended Action\"})\n  |> keep(columns: [\"Segment\", \"Model\", \"Class\", \"State\", \"Score\", \"Confidence\", \"Hydraulic Risk\", \"Threshold\", \"Threshold Margin\", \"Decision Source\", \"Validation TPR\", \"Validation FPR\", \"Validation FNR\", \"Spec Met\", \"Alert Latency (ms)\", \"Open Duration (s)\", \"Contributors\", \"Recommended Action\"])",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest ML Evidence and Advisory Decision Support",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 33
+      },
+      "id": 12,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "query": "from(bucket: \"iot_data\")\n  |> range(start: -30m)\n  |> filter(fn: (r) => r._measurement == \"health\" and r.segment_id == \"${segment}\")\n  |> keep(columns: [\"_time\", \"segment_id\", \"_field\", \"_value\"])\n  |> group(columns: [\"segment_id\", \"_field\"])\n  |> last()\n  |> pivot(rowKey: [\"segment_id\"], columnKey: [\"_field\"], valueColumn: \"_value\")\n  |> rename(columns: {segment_id: \"Segment\", mqtt_status: \"MQTT\", tls_enabled: \"TLS\", opcua_read_only: \"OPC UA\", cloud_ingestion_status: \"Cloud\", edge_node_available: \"Edge Node\", network_health_pct: \"Network Health (%)\", bandwidth_mbps: \"Bandwidth (Mbps)\", storage_usage_pct: \"Storage Used (%)\", retention_days_remaining: \"Retention (days)\", daily_logging_mb: \"Daily Log (MB)\", read_only_scada_mode: \"Read-Only SCADA\", one_way_data_flow: \"One-Way Flow\", blocked_command_attempts: \"Blocked Commands\", protocol_violation_count: \"Protocol Violations\", ot_source_profile: \"OT Source\", last_ot_audit_status: \"Last Audit Status\", sensor_fault_text: \"Sensor Notes\"})\n  |> keep(columns: [\"Segment\", \"MQTT\", \"TLS\", \"OPC UA\", \"Read-Only SCADA\", \"One-Way Flow\", \"Blocked Commands\", \"Protocol Violations\", \"OT Source\", \"Last Audit Status\", \"Network Health (%)\", \"Bandwidth (Mbps)\", \"Storage Used (%)\", \"Retention (days)\", \"Daily Log (MB)\", \"Sensor Notes\"])",
+          "refId": "A"
+        }
+      ],
+      "title": "Read-Only Integration, Audit, and Storage Status",
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "pipeline_influx"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 33
+      },
+      "id": 13,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "query": "baseline = from(bucket: \"iot_data\")\n  |> range(start: -6h, stop: -3h)\n  |> filter(fn: (r) => r.segment_id == \"${segment}\" and ((r._measurement == \"derived_features\" and (r._field == \"delta_p\" or r._field == \"flow_imbalance\")) or (r._measurement == \"ml_outputs\" and r._field == \"anomaly_score\")))\n  |> group(columns: [\"_measurement\", \"_field\"])\n  |> mean()\n  |> keep(columns: [\"_measurement\", \"_field\", \"_value\"])\n  |> rename(columns: {_value: \"Baseline Avg\"})\nrecent = from(bucket: \"iot_data\")\n  |> range(start: -3h)\n  |> filter(fn: (r) => r.segment_id == \"${segment}\" and ((r._measurement == \"derived_features\" and (r._field == \"delta_p\" or r._field == \"flow_imbalance\")) or (r._measurement == \"ml_outputs\" and r._field == \"anomaly_score\")))\n  |> group(columns: [\"_measurement\", \"_field\"])\n  |> mean()\n  |> keep(columns: [\"_measurement\", \"_field\", \"_value\"])\n  |> rename(columns: {_value: \"Recent Avg\"})\njoin(tables: {baseline: baseline, recent: recent}, on: [\"_measurement\", \"_field\"])\n  |> map(fn: (r) => ({\n    Metric: if r._measurement == \"derived_features\" and r._field == \"delta_p\" then \"Delta P\"\n      else if r._measurement == \"derived_features\" and r._field == \"flow_imbalance\" then \"Flow Imbalance\"\n      else \"Anomaly Score\",\n    \"Baseline Avg\": r[\"Baseline Avg\"],\n    \"Recent Avg\": r[\"Recent Avg\"],\n    \"Change (%)\": if r[\"Baseline Avg\"] == 0.0 then 0.0 else ((r[\"Recent Avg\"] - r[\"Baseline Avg\"]) / r[\"Baseline Avg\"]) * 100.0\n  }))\n  |> keep(columns: [\"Metric\", \"Baseline Avg\", \"Recent Avg\", \"Change (%)\"])",
+          "refId": "A"
+        }
+      ],
+      "title": "Baseline vs Recent Comparison",
+      "type": "table"
+    }
+  ],
+  "preload": false,
+  "refresh": "30s",
+  "schemaVersion": 42,
+  "tags": [
+    "pipeline",
+    "analytics",
+    "reporting"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": true,
+          "text": "segment_01",
+          "value": "segment_01"
+        },
+        "datasource": {
+          "type": "influxdb",
+          "uid": "pipeline_influx"
+        },
+        "definition": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"iot_data\", tag: \"segment_id\", predicate: (r) => r._measurement == \"raw_signals\", start: -30d)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Segment",
+        "multi": false,
+        "name": "segment",
+        "options": [],
+        "query": "import \"influxdata/influxdb/schema\"\nschema.tagValues(bucket: \"iot_data\", tag: \"segment_id\", predicate: (r) => r._measurement == \"raw_signals\", start: -30d)",
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-3h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "6h",
+      "24h"
+    ]
+  },
+  "timezone": "browser",
+  "title": "Level 2 - Read-Only Pipeline Analytics and Decision Support",
+  "uid": "ee9lpd784y1hca",
+  "version": 10,
+  "weekStart": ""
+}
