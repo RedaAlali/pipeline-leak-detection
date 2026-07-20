@@ -8,7 +8,7 @@ This repository implements a predictive-maintenance monitoring stack for pipelin
 
 - Real-time monitoring of upstream pressure, downstream pressure, pressure drop, flow rate, and temperature
 - Derived hydraulic features such as `delta_p`, baseline pressure-drop expectation, deviation, and flow imbalance
-- Notebook-derived Gaussian Naive Bayes anomaly inference from `AI Model/main.ipynb` and `AI Model/best_leak_detection_model.joblib`
+- Notebook-derived Gaussian Naive Bayes anomaly inference from `ai-model/main.ipynb` and `ai-model/best_leak_detection_model.joblib`
 - Advisory-only outputs: anomaly score, confidence, maintenance recommendation, compliance telemetry, and incident evidence
 - OT-read-only compliance telemetry including one-way-flow status, protocol guard status, blocked command attempts, and audit records
 - Grafana dashboards that are monitoring and analytics only, with no operational-control affordances
@@ -86,8 +86,8 @@ Both dashboards are:
 
 Grafana reads the root dashboard files directly:
 
-- [dashboard1.json](./dashboards/dashboard1.json)
-- [dashboard2.json](./dashboards/dashboard2.json)
+- [dashboard1.json](./grafana/dashboards/dashboard1.json)
+- [dashboard2.json](./grafana/dashboards/dashboard2.json)
 
 ## Quick Start
 

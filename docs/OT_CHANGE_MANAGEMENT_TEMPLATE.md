@@ -60,7 +60,7 @@ Confirm the following remain intact after this change:
 List all services, configurations, or data paths affected:
 
 - [ ] `generator`
-- [ ] `adaptor` (server)
+- [ ] `adaptor`
 - [ ] `ml_service`
 - [ ] `influxdb`
 - [ ] `grafana`
@@ -101,7 +101,7 @@ Estimated rollback time: ___________
 
 Before deploying to an OT-adjacent environment, confirm:
 
-- [ ] All unit tests pass (`pytest ml-service/`, `pytest server/`)
+- [ ] All unit tests pass (`pytest ml-service/`, `pytest adaptor/`)
 - [ ] `stack.yml` deploys cleanly in a staging environment
 - [ ] OT audit records confirm no blocked command attempts in test run
 - [ ] Grafana panels update within 30 seconds of data ingestion

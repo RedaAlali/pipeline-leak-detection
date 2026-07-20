@@ -269,7 +269,7 @@ def on_message(client, userdata, msg):
 def main():
     global MODEL
     MODEL = load_model(MODEL_PATH)
-    logging.info("Loaded notebook-exported model from %s", MODEL_PATH or "AI Model/best_leak_detection_model.joblib")
+    logging.info("Loaded notebook-exported model from %s", MODEL_PATH or "ai-model/best_leak_detection_model.joblib")
     client = connect_mqtt()
     client.on_connect = on_connect
     client.on_message = on_message

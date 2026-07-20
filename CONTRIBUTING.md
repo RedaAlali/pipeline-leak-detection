@@ -62,8 +62,8 @@ From the repository root:
 python -m pytest ml-service/test_notebook_model.py
 python -m pytest ml-service/test_benchmark_utils.py
 
-# Server (adaptor) OT read-only tests
-python -m pytest server/test_ot_read_only.py
+# Adaptor OT read-only tests
+python -m pytest adaptor/test_adaptor.py
 ```
 
 ---

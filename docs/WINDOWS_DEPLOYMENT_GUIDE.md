@@ -22,7 +22,7 @@ docker swarm init
 You need to build the three custom images used in the pipeline. Make sure your PowerShell is open in the **Progress Dashboard** directory, then run these commands one by one:
 
 ```cmd
-docker build -t adaptor_image ./server
+docker build -t adaptor_image ./adaptor
 docker build -t generator_image ./generator
 docker build -t ml_service_image -f ml-service/Dockerfile .
 ```
@@ -51,10 +51,10 @@ If you plan to connect the physical ESP32 to this new device, follow these steps
    ```cmd
    pip install pyserial paho-mqtt
    ```
-3. Update `serial_bridge.py` to match the new `COM` port assigned by Windows (e.g., `COM3`, `COM4`).
+3. Update `scripts/serial_bridge.py` to match the new `COM` port assigned by Windows (e.g., `COM3`, `COM4`).
 4. Run the bridge script:
    ```cmd
-   python serial_bridge.py
+   python scripts/serial_bridge.py
    ```
 
 ## Troubleshooting & Maintenance

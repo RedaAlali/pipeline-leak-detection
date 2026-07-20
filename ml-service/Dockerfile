@@ -10,6 +10,6 @@ RUN pip install --no-cache-dir --default-timeout=180 -r requirements.txt
 
 COPY ml-service/ml_service.py .
 COPY ml-service/notebook_model.py .
-COPY ["AI Model", "./AI Model"]
+COPY ["ai-model", "./ai-model"]
 
 CMD ["python", "ml_service.py"]

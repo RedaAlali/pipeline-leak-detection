@@ -9,7 +9,7 @@ import pandas as pd
 
 WINDOW_SIZE = 5
 DEFAULT_THRESHOLD = 0.5
-MODEL_RELATIVE_PATH = Path("AI Model") / "best_leak_detection_model.joblib"
+MODEL_RELATIVE_PATH = Path("ai-model") / "best_leak_detection_model.joblib"
 FEATURE_ORDER = ("Pressure", "Flow", "Temp")
 
 

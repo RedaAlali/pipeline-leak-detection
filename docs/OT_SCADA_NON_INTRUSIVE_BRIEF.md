@@ -35,7 +35,7 @@ This system is **read-only**. It can **observe data** and **show results**, but 
 
 ## Evidence Files
 
-- [stack.yml](/c:/Users/redab/OneDrive/Desktop/ICS%20414/Progress%20Dashboard/stack.yml)
-- [server/server.py](/c:/Users/redab/OneDrive/Desktop/ICS%20414/Progress%20Dashboard/server/server.py)
-- [dashboard1.json](/c:/Users/redab/OneDrive/Desktop/ICS%20414/Progress%20Dashboard/dashboard1.json)
-- [dahsboard2.json](/c:/Users/redab/OneDrive/Desktop/ICS%20414/Progress%20Dashboard/dahsboard2.json)
+- [stack.yml](../stack.yml)
+- [adaptor/adaptor.py](../adaptor/adaptor.py)
+- [dashboard1.json](../grafana/dashboards/dashboard1.json)
+- [dashboard2.json](../grafana/dashboards/dashboard2.json)

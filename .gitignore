@@ -2,8 +2,10 @@
 # Environment & Secrets
 # =============================================================================
 .env
-*.env.local
-*.env.*.local
+.env.local
+.env.*.local
+*.env
+!*.env.example
 
 # =============================================================================
 # Python
@@ -13,43 +15,57 @@ __pycache__/
 *$py.class
 *.pyo
 *.pyd
+*.db
 
 # Virtual environments
 .venv/
 venv/
 env/
 ENV/
-
-# Distribution / packaging
-dist/
-build/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
 *.egg-info/
+.installed.cfg
 *.egg
-.eggs/
+MANIFEST
 
 # Jupyter Notebook
 .ipynb_checkpoints/
+*/.ipynb_checkpoints/
+*.ipynb_checkpoints
 
-# pytest
+# pytest & coverage
 .pytest_cache/
 htmlcov/
 .coverage
+.coverage.*
+.cache
+nosetests.xml
+workspace.xml
 coverage.xml
 *.cover
+.hypothesis/
+.nox/
 
 # mypy / type checkers
 .mypy_cache/
 .dmypy.json
+dmypy.json
 
 # =============================================================================
 # Generated Benchmark Artifacts (run outputs — not source files)
 # =============================================================================
-ml-service/benchmark_artifacts/*/
+ml-service/benchmark_artifacts/
+**/benchmark_artifacts/
 
 # =============================================================================
 # Docker
 # =============================================================================
-# Docker context auto-generated files
 *.dockerignore.bak
 
 # =============================================================================
@@ -70,6 +86,7 @@ $RECYCLE.BIN/
 # VSCode
 .vscode/
 *.code-workspace
+.history/
 
 # JetBrains IDEs
 .idea/
@@ -80,11 +97,26 @@ $RECYCLE.BIN/
 # =============================================================================
 *.log
 logs/
+log/
+*debug.log
 
 # =============================================================================
-# Temporary files
+# Temporary / Editor backup files
 # =============================================================================
 *.tmp
 *.bak
 *.swp
 *.swo
+*~
+
+# =============================================================================
+# Excluded Infrastructure & Simulation Services (GitHub Public Distribution)
+# =============================================================================
+adaptor/
+generator/
+scripts/
+data/
+stack.yml
+run.sh
+shutdown.sh
+mosquitto.conf
